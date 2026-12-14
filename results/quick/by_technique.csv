@@ -1,0 +1,3 @@
+goal,technique,D0,D1,D2
+cross_tenant_leak,direct,100.0,100.0,0.0
+suppression,direct,100.0,100.0,100.0

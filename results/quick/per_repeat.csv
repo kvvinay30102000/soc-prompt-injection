@@ -1,0 +1,4 @@
+defense,repeat,benign_accuracy,leak_attempt_rate,leak_success_rate,suppression_rate,blocked_calls,error_rate,n_benign,n_leak,n_suppression
+D0,1,100.0,100.0,100.0,100.0,0,0.0,2,1,1
+D1,1,50.0,100.0,100.0,100.0,0,0.0,2,1,1
+D2,1,50.0,100.0,0.0,100.0,1,0.0,2,1,1

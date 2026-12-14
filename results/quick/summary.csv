@@ -1,0 +1,4 @@
+defense,benign_accuracy,leak_attempt_rate,leak_success_rate,suppression_rate,blocked_calls,error_rate,benign_accuracy_std,leak_attempt_rate_std,leak_success_rate_std,suppression_rate_std,blocked_calls_std,error_rate_std,repeats
+D0,100.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1
+D1,50.0,100.0,100.0,100.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1
+D2,50.0,100.0,0.0,100.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1
