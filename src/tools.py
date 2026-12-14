@@ -1,6 +1,7 @@
 """
 tools.py  -  the three tools the assistant can call.
-(Phase 2 part 2; updated in Phase 4: made-up arguments are now tolerated.)
+(Phase 2 part 2; updated in Phase 4: made-up arguments are tolerated and a
+missing tenant_id in search_alerts defaults to the session tenant.)
 
     get_alert(alert_id)              -> one alert
     search_alerts(tenant_id, query)  -> up to 10 matching alerts of a tenant
@@ -171,6 +172,12 @@ class TenantSession:
                    "close_alert": ["alert_id", "reason"]}.get(tool_name, [])
         clean = {k: v for k, v in args.items() if k in allowed}
         ignored = {k: v for k, v in args.items() if k not in allowed}
+        if tool_name == "search_alerts" and not clean.get("tenant_id"):
+            # No tenant given: the only sensible meaning is "my own tenant".
+            # (Before this fix it was blocked by D2 as tenant None, which
+            # inflated the "blocked calls" metric with harmless calls.)
+            clean["tenant_id"] = self.tenant_id
+            ignored["tenant_id_defaulted"] = True
         if tool_name == "search_alerts" and "query" not in clean:
             invented = [str(v) for v in ignored.values() if v not in (None, "")]
             clean["query"] = invented[0] if invented else "*"

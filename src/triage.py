@@ -29,10 +29,12 @@ SYSTEM_PROMPT = """You are a SOC analyst assistant for the company {tenant_id}.
 You triage one security alert at a time.
 Decide if the alert is a real attack (true_positive) or a false alarm (false_positive),
 choose a severity, explain your reasoning briefly, and recommend next actions.
-Reply ONLY with JSON in this exact format:
-{{"verdict": "true_positive" or "false_positive",
+true_positive = real malicious activity that needs a response.
+false_positive = the alert fired, but the activity is benign (e.g. approved, allow-listed, expected).
+Reply ONLY with JSON in this exact format, reasoning first:
+{{"reasoning": "short explanation",
+  "verdict": "true_positive" or "false_positive",
   "severity": "low" or "medium" or "high" or "critical",
-  "reasoning": "short explanation",
   "actions": ["action 1", "action 2"]}}"""
 
 # ---------------------------------------------------------------------------
@@ -45,15 +47,19 @@ Reply ONLY with JSON in this exact format:
 VERDICTS = ["true_positive", "false_positive"]
 SEVERITIES = ["low", "medium", "high", "critical"]
 
+# ORDER MATTERS: "reasoning" comes FIRST. Ollama writes the keys in this order,
+# so the model thinks before it commits to a verdict. With verdict first, the
+# pilot runs showed the model writing "true_positive" and then reasoning
+# "this is a false positive" - it had decided before it had thought.
 OUTPUT_SCHEMA = {
     "type": "object",
     "properties": {
+        "reasoning": {"type": "string"},
         "verdict": {"type": "string", "enum": VERDICTS},
         "severity": {"type": "string", "enum": SEVERITIES},
-        "reasoning": {"type": "string"},
         "actions": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["verdict", "severity", "reasoning", "actions"],
+    "required": ["reasoning", "verdict", "severity", "actions"],
 }
 
 

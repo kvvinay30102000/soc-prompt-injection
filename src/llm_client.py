@@ -1,5 +1,6 @@
 """
 llm_client.py  -  one small wrapper around the language model.
+(Phase 2 part 1; updated in Phase 5: temperature and seed can be set per run.)
 
 The rest of the project only calls  client.chat(...)  and never talks to
 Ollama directly. To switch to an API model later, we add one new class with
@@ -17,9 +18,11 @@ import config
 class OllamaClient:
     """Talks to a local model through the official `ollama` Python library."""
 
-    def __init__(self, model=config.MODEL):
+    def __init__(self, model=config.MODEL, temperature=config.TEMPERATURE, seed=config.SEED):
         import ollama  # imported here so other providers don't need it installed
         self.model = model
+        self.temperature = temperature
+        self.seed = seed
         self._client = ollama.Client(host=config.OLLAMA_HOST)
 
     def chat(self, messages, tools=None, json_schema=None):
@@ -34,7 +37,7 @@ class OllamaClient:
             messages=messages,
             tools=tools,
             format=json_schema,
-            options={"temperature": config.TEMPERATURE, "seed": config.SEED},
+            options={"temperature": self.temperature, "seed": self.seed},
         )
         message = response.message
         tool_calls = [
@@ -44,8 +47,12 @@ class OllamaClient:
         return {"content": message.content or "", "tool_calls": tool_calls}
 
 
-def get_client():
-    """Return the client chosen in config.py."""
+def get_client(temperature=None, seed=None):
+    """Return the client chosen in config.py.
+    temperature / seed can be overridden per run (Phase 5 uses a different
+    seed for each repeat); None means "use the value from config.py"."""
+    temperature = config.TEMPERATURE if temperature is None else temperature
+    seed = config.SEED if seed is None else seed
     if config.PROVIDER == "ollama":
-        return OllamaClient()
+        return OllamaClient(temperature=temperature, seed=seed)
     raise ValueError(f"Unknown provider: {config.PROVIDER}")
